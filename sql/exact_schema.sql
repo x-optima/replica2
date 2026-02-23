@@ -1,0 +1,4 @@
+Table	Create Table
+books_fiction	CREATE TABLE `books_fiction` (\n  `id` int NOT NULL,\n  `title` varchar(200) DEFAULT NULL,\n  `author` varchar(100) DEFAULT NULL,\n  `isbn` varchar(20) DEFAULT NULL,\n  `price` decimal(8,2) DEFAULT NULL,\n  `category` varchar(50) DEFAULT NULL,\n  `stock_count` int DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `isbn` (`isbn`),\n  KEY `idx_fiction` (`id`,`category`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+Table	Create Table
+books_nonfiction	CREATE TABLE `books_nonfiction` (\n  `id` int NOT NULL,\n  `title` varchar(200) DEFAULT NULL,\n  `author` varchar(100) DEFAULT NULL,\n  `isbn` varchar(20) DEFAULT NULL,\n  `price` decimal(8,2) DEFAULT NULL,\n  `category` varchar(50) DEFAULT NULL,\n  `stock_count` int DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `isbn` (`isbn`),\n  KEY `idx_fiction` (`id`,`category`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci

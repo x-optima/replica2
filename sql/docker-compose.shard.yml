@@ -1,0 +1,157 @@
+version: '3.8'
+
+services:
+  # Вертикальный шард 1: Пользователи
+  mysql-users-master:
+    image: mysql:8.0
+    container_name: mysql_users_master
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: bookstore_users
+      MYSQL_USER: appuser
+      MYSQL_PASSWORD: apppass
+    ports:
+      - "3307:3306"
+    volumes:
+      - ./sql/users-master.sql:/docker-entrypoint-initdb.d/1.sql
+      - users_master_data:/var/lib/mysql
+    command: --server-id=1 --log-bin=mysql-bin --binlog-format=ROW
+
+  mysql-users-slave1:
+    image: mysql:8.0
+    container_name: mysql_users_slave1
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: bookstore_users
+      MYSQL_USER: appuser
+      MYSQL_PASSWORD: apppass
+    ports:
+      - "3308:3306"
+    volumes:
+      - users_slave1_data:/var/lib/mysql
+    command: --server-id=2 --relay-log=slave1-relay-bin
+    depends_on:
+      - mysql-users-master
+
+  mysql-users-slave2:
+    image: mysql:8.0
+    container_name: mysql_users_slave2
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: bookstore_users
+      MYSQL_USER: appuser
+      MYSQL_PASSWORD: apppass
+    ports:
+      - "3309:3306"
+    volumes:
+      - users_slave2_data:/var/lib/mysql
+    command: --server-id=3 --relay-log=slave2-relay-bin
+    depends_on:
+      - mysql-users-master
+
+  # Вертикальный шард 2: Книги  
+  mysql-books-master:
+    image: mysql:8.0
+    container_name: mysql_books_master
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: bookstore_books
+      MYSQL_USER: appuser
+      MYSQL_PASSWORD: apppass
+    ports:
+      - "3310:3306"
+    volumes:
+      - ./sql/books_master.sql:/docker-entrypoint-initdb.d/1.sql
+      - books_master_data:/var/lib/mysql
+    command: --server-id=11 --log-bin=mysql-bin --binlog-format=ROW
+
+  mysql-books-slave1:
+    image: mysql:8.0
+    container_name: mysql_books_slave1
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: bookstore_books
+      MYSQL_USER: appuser
+      MYSQL_PASSWORD: apppass
+    ports:
+      - "3311:3306"
+    volumes:
+      - books_slave1_data:/var/lib/mysql
+    command: --server-id=12 --relay-log=books-slave1-relay-bin
+    depends_on:
+      - mysql-books-master
+
+  mysql-books-slave2:
+    image: mysql:8.0
+    container_name: mysql_books_slave2
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: bookstore_books
+      MYSQL_USER: appuser
+      MYSQL_PASSWORD: apppass
+    ports:
+      - "3314:3306"
+    volumes:
+      - books_slave2_data:/var/lib/mysql
+    command: --server-id=13 --relay-log=books-slave2-relay-bin
+    depends_on:
+      - mysql-books-master
+
+  # Вертикальный шард 3: Магазины
+  mysql-shops-master:
+    image: mysql:8.0
+    container_name: mysql_shops_master
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: bookstore_shops
+      MYSQL_USER: appuser
+      MYSQL_PASSWORD: apppass
+    ports:
+      - "3312:3306"
+    volumes:
+      - ./sql/shops_master.sql:/docker-entrypoint-initdb.d/1.sql
+      - shops_master_data:/var/lib/mysql
+    command: --server-id=21 --log-bin=mysql-bin --binlog-format=ROW
+
+  mysql-shops-slave1:
+    image: mysql:8.0
+    container_name: mysql_shops_slave1
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: bookstore_shops
+      MYSQL_USER: appuser
+      MYSQL_PASSWORD: apppass
+    ports:
+      - "3313:3306"
+    volumes:
+      - shops_slave1_data:/var/lib/mysql
+    command: --server-id=22 --relay-log=shops-slave1-relay-bin
+    depends_on:
+      - mysql-shops-master
+
+  mysql-shops-slave2:
+    image: mysql:8.0
+    container_name: mysql_shops_slave2
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: bookstore_shops
+      MYSQL_USER: appuser
+      MYSQL_PASSWORD: apppass
+    ports:
+      - "3315:3306"
+    volumes:
+      - shops_slave2_data:/var/lib/mysql
+    command: --server-id=23 --relay-log=shops-slave2-relay-bin
+    depends_on:
+      - mysql-shops-master
+
+volumes:
+  users_master_data:
+  users_slave1_data:
+  users_slave2_data:
+  books_master_data:
+  books_slave1_data:
+  books_slave2_data:
+  shops_master_data:
+  shops_slave1_data:
+  shops_slave2_data:
